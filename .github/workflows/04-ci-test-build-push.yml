@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+  path:
+    - "04-ci-test-build-push/**"
 jobs:
   unit-test:
     runs-on: ubuntu-latest
@@ -19,7 +21,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '25'
+          cache: maven
+          cache-dependency-path: app/pom.xml
 
       - name: Build and run tests
         working-directory: app
-        run: mvn -B test
+        run: ./mvn -B test
+      
+      - name:  Show test reports
+        working-directory: app
+        run: |
+          echo "Test Results:"
+            cat target/surefire-reports/*.txt || true
