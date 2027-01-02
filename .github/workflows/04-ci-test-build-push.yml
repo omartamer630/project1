@@ -7,8 +7,7 @@ on:
   pull_request:
     branches:
       - main
-  path:
-    - "04-ci-test-build-push/**"
+
 jobs:
   unit-test:
     runs-on: ubuntu-latest
