@@ -238,7 +238,64 @@ Expect `UP`. Then add an owner in the browser, restart the app, and search for t
 • **Port 8080 in use:** add `SERVER_PORT=9090` before `java`.
 • **Build error:** read the first `[ERROR]` line.
 
-## 5. Before real deployment
+## 5. How to run the unit tests
+
+A **unit test** checks one class on its own, without starting the application. An **integration test** starts the application and checks the parts together. Maven runs both with the same command, from `app/src/test/java`.
+
+### What the repo has
+
+84 test methods:
+
+• **Unit (18):** one class, no Spring application, e.g. `PetValidatorTests`.
+• **Web slice (42):** only the web layer, e.g. `OwnerControllerTests`.
+• **Data slice (12):** only the database layer on H2, `ClinicServiceTests`.
+• **Integration (12):** the whole application, e.g. `PetClinicIntegrationTests`.
+
+A **slice test** starts only one part of Spring.
+
+### Run them
+
+Run these from the `app` folder. Use `mvn`, because `./mvnw` still fails (`.mvn/wrapper` is missing).
+
+```bash
+# all tests
+mvn -B test
+
+# unit tests only
+mvn -B test -Dtest='ValidatorTests,VetTests,OwnerTests,PetValidatorTests,PetTypeFormatterTests,CrashControllerTests,I18nPropertiesSyncTest'
+
+# one class
+mvn -B test -Dtest=OwnerControllerTests
+
+# one method (replace methodName)
+mvn -B test -Dtest='OwnerControllerTests#methodName'
+```
+
+### Docker
+
+`MySqlIntegrationTests` and `PostgresIntegrationTests` use **Testcontainers**, which starts a temporary database container for the test and removes it afterwards. You don't need to start a database yourself. Docker must be running, and your user must be able to use it without `sudo`. Without Docker these two classes are skipped.
+
+### Read the result
+
+```
+Tests run: 84, Failures: 0, Errors: 0, Skipped: 0
+```
+
+• **Failure:** the test ran, and a result was not what it expected.
+• **Error:** the test could not finish, for example the application did not start.
+• **Skipped:** the test did not run, for example Docker is not available.
+
+The details are in `target/surefire-reports/`:
+
+```bash
+grep -m5 "Caused by" target/surefire-reports/*.txt
+```
+
+### When tests run during a build
+
+`mvn package` runs the tests before it builds the JAR, and stops if one fails. `-DskipTests` skips them. The build command in section 4 uses it, so run `mvn -B test` yourself, or run it in CI before building the image.
+
+## 6. Before real deployment
 
 • `docker/Dockerfile` is empty. Writing it is the next task.
 • All Actuator endpoints are open. Limit them with `MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info`.
@@ -249,5 +306,6 @@ Expect `UP`. Then add an owner in the browser, restart the app, and search for t
 • Repo: https://github.com/omartamer630/project1
 • Spring Boot external configuration: https://docs.spring.io/spring-boot/reference/features/external-config.html
 • Spring Boot Actuator: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+• Maven Surefire, running a single test: https://maven.apache.org/surefire/maven-surefire-plugin/examples/single-test.html
 • Docker Engine on Fedora: https://docs.docker.com/engine/install/fedora/
 • Fedora Java change: https://fedoraproject.org/wiki/Changes/Java25AndNoMoreSystemJdk
