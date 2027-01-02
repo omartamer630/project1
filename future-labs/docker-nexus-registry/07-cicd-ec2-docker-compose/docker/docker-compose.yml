@@ -1,0 +1,81 @@
+version: "3.8"
+
+services:
+  petclinic:
+    image: omartamer12/petclinic:v1.0.0
+    environment:
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
+    secrets:
+      - source: db_profile
+        target: spring.profiles.active
+      - source: db_url
+        target: MYSQL_URL
+      - source: db_user
+        target: MYSQL_USER
+      - source: db_password
+        target: MYSQL_PASS
+    networks:
+      - petclinic-network
+    ports:
+      - "8080:8080"
+
+  mysql:
+    image: mysql:9.7
+    environment:
+      MYSQL_DATABASE_FILE: /run/secrets/db_database
+      MYSQL_USER_FILE: /run/secrets/db_user
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets:
+      - db_database
+      - db_user
+      - db_password
+      - db_root_password
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+secrets:
+  db_database:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "aa908428-103e-4136-b580-b53200f5b6ba"
+      secret_reuse: "false"
+  db_user:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "764a2f6d-a184-4c43-b2ec-b53200f56359"
+      secret_reuse: "false"
+  db_url:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "0aec0b61-fffa-42e5-aae1-b53200f54bb8"
+      secret_reuse: "false"
+  db_profile:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "9b76bab8-4dbf-46cf-8e17-b53200f527f8"
+      secret_reuse: "false"
+  db_password:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "e590f6e6-8868-4ed1-9e0b-b53200f56fc3"
+      secret_reuse: "false"
+  db_root_password:
+    driver: swarm-external-secrets:bitwarden
+    labels:
+      bitwarden_secret_id: "f8b98f85-666e-4c59-8aba-b53200f5a426"
+      secret_reuse: "false"
+
+networks:
+  petclinic-network:
+
+volumes:
+  mysql-data:
