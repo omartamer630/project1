@@ -32,7 +32,7 @@ class OwnerTests {
 		owner.addPet(pet);
 
 		assertTrue(owner.getPets().contains(pet));
-		assertEquals(1, owner.getPets().size());
+		assertEquals(99, owner.getPets().size());
 	}
 
 	@Test
